@@ -130,6 +130,15 @@
             <p class="note" id="bc-note"></p>
           </div>
         </form>
+
+        <form class="panel" id="store-form">
+          <h2>О магазине (видят клиенты в «Профиле»)</h2>
+          <label>Адрес<input type="text" id="st-address" maxlength="200" placeholder="ул. ..., Сырдарья"></label>
+          <label>Часы работы<input type="text" id="st-hours" maxlength="100" placeholder="Har kuni 07:00–23:00"></label>
+          <label>Телефон<input type="text" id="st-phone" maxlength="40" placeholder="+998 ..."></label>
+          <label>Ссылка на карту (Яндекс или Google)<input type="text" id="st-map" maxlength="500" placeholder="https://..."></label>
+          <button class="btn" type="submit" id="st-btn">Сохранить</button>
+        </form>
       </div>
     </div>
   </div>
@@ -323,12 +332,30 @@ $("bc-form").onsubmit = async (e) => {
 };
 $("reset-btn").onclick = resetForm;
 
+async function loadStore() {
+  const st = (await api("/api/admin/store")).store || {};
+  $("st-address").value = st.address || ""; $("st-hours").value = st.hours || "";
+  $("st-phone").value = st.phone || ""; $("st-map").value = st.map || "";
+}
+$("store-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const map = $("st-map").value.trim();
+  if (map && !/^https:\/\/\S+$/.test(map)) return toast("Ссылка на карту должна начинаться с https://");
+  $("st-btn").disabled = true;
+  try {
+    await api("/api/admin/store", { method: "POST", body: JSON.stringify({
+      address: $("st-address").value, hours: $("st-hours").value, phone: $("st-phone").value, map }) });
+    toast("Сохранено");
+  } catch (err) { toast("Ошибка: " + err.message); }
+  finally { $("st-btn").disabled = false; }
+};
+
 (async function init() {
   if (tgApp) { tgApp.ready(); tgApp.expand(); }
   if (!tgApp || !tgApp.initData) { $("denied").hidden = false; return; }
   try {
     resetForm();
-    await Promise.all([loadStats(), loadPosts()]);
+    await Promise.all([loadStats(), loadPosts(), loadStore()]);
     $("main").hidden = false;
   } catch (e) {
     if (e.message !== "forbidden") { $("denied").hidden = false; $("denied").textContent = "Ошибка загрузки: " + e.message; }

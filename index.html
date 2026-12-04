@@ -65,11 +65,39 @@
   .post p{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;color:inherit;opacity:.85}
   .post .dates{font-size:12px;opacity:.7}
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
-  nav div{display:grid;grid-template-columns:repeat(2,1fr);width:100%;max-width:480px}
+  nav div{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:480px}
+  .pcard{background:#fff;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--green);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex-shrink:0}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mini{background:#fff;border-radius:14px;padding:12px 14px}
+  .mini span{display:block;font-size:12px;color:var(--muted)}
+  .mini b{font-size:18px;font-weight:800}
+  .rows{background:#fff;border-radius:14px}
+  .prow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #EEF1EB;min-height:56px}
+  .prow:last-child{border-bottom:0}
+  .prow .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+  .prow .tx b{font-size:14px;font-weight:600}
+  .prow .tx small{font-size:12px;color:var(--muted)}
+  .bdform{display:flex;gap:8px;margin-top:8px}
+  .bdform input{flex:1;min-width:0;padding:9px 10px;border:1px solid #D5DCD2;border-radius:10px;font:inherit;font-size:14px}
+  .sbtn{font:inherit;border:0;border-radius:10px;padding:0 14px;min-height:40px;background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  .switch{position:relative;width:46px;height:28px;flex-shrink:0}
+  .switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+  .switch span{position:absolute;inset:0;background:#C9D6C6;border-radius:14px;transition:.2s}
+  .switch span:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked+span{background:var(--green)}
+  .switch input:checked+span:after{left:21px}
+  .switch input:focus-visible+span{outline:2px solid var(--dark);outline-offset:2px}
+  .danger{font:inherit;border:0;background:none;padding:0;text-align:left;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px}
+  .store{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+  .store .ln{display:flex;gap:10px;align-items:flex-start}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;background:#E3F0E7;color:var(--dark)}
   nav button{font:inherit;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px;justify-content:center;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
   nav button.on{color:var(--green);font-weight:700}
   .skel{background:linear-gradient(90deg,#e8ece5,#f3f5f1,#e8ece5);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:20px;height:260px}
   @keyframes sk{to{background-position:-200% 0}}
+  a{color:var(--green)}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -126,6 +154,11 @@
       </div>
     </section>
 
+    <section id="tab-profile" hidden style="display:flex;flex-direction:column;gap:12px">
+      <h2 data-t="tabProfile" style="font-size:22px"></h2>
+      <div id="profile-box" style="display:flex;flex-direction:column;gap:12px"></div>
+    </section>
+
     <section id="tab-promo" hidden>
       <h2 data-t="promos" style="font-size:22px;margin-bottom:14px"></h2>
       <div id="posts" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -139,6 +172,9 @@
     <button id="n-promo" type="button">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 13v5h3v-4"/></svg>
       <span data-t="tabPromo"></span></button>
+    <button id="n-profile" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span data-t="tabProfile"></span></button>
   </div></nav>
 </div>
 
@@ -158,6 +194,14 @@ const T = {
     error: "Ma'lumotni yuklab bo'lmadi. Internetni tekshiring.", retry: "Qayta urinish",
     chequeTitle: "Xarid cheki", total: "Jami", discount: "Chegirma", paidBonus: "Bonus bilan to'landi",
     bonusAdded: "Bonus qo'shildi", cheque: "Chek", tagPromo: "Aksiya", tagNews: "E'lon", tagBanner: "Muhim", until: "gacha",
+    tabProfile: "Profil", member: "dan a'zo", earned: "Jami bonus olindi", purchases90: "Xaridlar (90 kun)",
+    birthday: "Tug'ilgan kun", birthdayHint: "Kiriting — tug'ilgan kuningizda sovg'a bonus", birthdaySet: "O'zgartirish uchun do'konga murojaat qiling",
+    save: "Saqlash", bdBad: "Sanani to'g'ri kiriting", bdDone: "Saqlandi! Tug'ilgan kuningizda sovg'a kutadi",
+    notify: "Xarid haqida xabarlar", notifyHint: "Bonus qo'shilganda botga xabar",
+    reissue: "Kartani bloklash", reissueHint: "Telefon yo'qolsa yoki kod begonaga tushsa — yangi kod beriladi, bonuslar saqlanadi",
+    reissueAsk: "Eski shtrix-kod ishlamay qoladi, yangisi beriladi. Bonuslar saqlanadi. Davom etamizmi?",
+    reissueDone: "Yangi kod tayyor. Eski kod endi ishlamaydi.", tooOften: "Kodni kuniga bir marta yangilash mumkin",
+    store: "Do'kon haqida", onMap: "Xaritada", more: "Bizda yana:", svc: ["Chop etish", "Paynet to'lovlar", "Sug'urta", "Yagona darcha"], fail: "Xatolik, qayta urinib ko'ring",
   },
   ru: {
     balanceLabel: "Бонусный баланс", rate: "1 бонус = 1 сум", cashback: "1% кешбэк",
@@ -170,6 +214,14 @@ const T = {
     error: "Не удалось загрузить данные. Проверьте интернет.", retry: "Повторить",
     chequeTitle: "Чек покупки", total: "Итого", discount: "Скидка", paidBonus: "Оплачено бонусами",
     bonusAdded: "Начислено бонусов", cheque: "Чек", tagPromo: "Акция", tagNews: "Объявление", tagBanner: "Важно", until: "до",
+    tabProfile: "Профиль", member: "клиент с", earned: "Всего получено бонусов", purchases90: "Покупок (90 дней)",
+    birthday: "День рождения", birthdayHint: "Укажите — в день рождения подарим бонусы", birthdaySet: "Чтобы изменить, обратитесь в магазин",
+    save: "Сохранить", bdBad: "Введите правильную дату", bdDone: "Сохранено! В день рождения вас ждёт подарок",
+    notify: "Уведомления о покупках", notifyHint: "Сообщение в бот при начислении бонусов",
+    reissue: "Заблокировать карту", reissueHint: "Если потеряли телефон или код попал к чужим — выдадим новый код, бонусы сохранятся",
+    reissueAsk: "Старый штрихкод перестанет работать, будет выдан новый. Бонусы сохранятся. Продолжить?",
+    reissueDone: "Новый код готов. Старый больше не работает.", tooOften: "Код можно обновлять раз в сутки",
+    store: "О магазине", onMap: "На карте", more: "У нас также:", svc: ["Печать", "Оплата Paynet", "Страхование", "Единое окно"], fail: "Ошибка, попробуйте ещё раз",
   },
 };
 
@@ -200,6 +252,7 @@ function setLang(l) {
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[l][e.dataset.t] || ""; });
   if (data) render();
   if (posts) renderPosts();
+  if (data && data.profile) renderProfile();
   if (openCheque && chequeCache[openCheque]) renderCheque(chequeCache[openCheque]);
 }
 
@@ -374,18 +427,147 @@ function renderPosts() {
   }
 }
 
+// ---- Профиль ----
+let store = null;
+const ICON = {
+  gift: '<path d="M3 8h18v13H3zM12 8v13M3 12h18M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/>',
+  bell: '<path d="M6 8a6 6 0 1112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+  pin: '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>',
+};
+const svg = (k, color = "#17663F") => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">${ICON[k]}</svg>`;
+function say(msg) { if (tgApp && tgApp.showAlert) { try { return tgApp.showAlert(msg); } catch (e) {} } alert(msg); }
+function ask(msg) {
+  return new Promise((res) => {
+    if (tgApp && tgApp.showConfirm) { try { return tgApp.showConfirm(msg, (ok) => res(!!ok)); } catch (e) {} }
+    res(confirm(msg));
+  });
+}
+const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
+
+async function loadStore() {
+  try { store = (await fetch(API + "/api/store").then((r) => r.json())).store || {}; } catch (e) { store = {}; }
+  renderProfile();
+}
+
+function renderProfile() {
+  const box = $("profile-box");
+  box.innerHTML = "";
+  if (!data || !data.registered) { box.append(el("div", "notice", T[lang].notRegistered)); return; }
+  const p = data.profile || {};
+  const t = T[lang];
+
+  const head = el("div", "pcard");
+  head.append(el("div", "avatar", (p.name || "?").trim().charAt(0).toUpperCase()));
+  const ht = el("div"); ht.style.cssText = "display:flex;flex-direction:column;min-width:0";
+  const since = p.since ? fmtDate(p.since).split(",")[0] : "";
+  ht.append(el("b", null, p.name || ""), el("small", null, `${p.phone || ""}${since ? " · " + (lang === "ru" ? `${t.member} ${since}` : `${since} ${t.member}`) : ""}`));
+  ht.querySelector("b").style.cssText = "font-size:16px;font-weight:800";
+  ht.querySelector("small").style.cssText = "font-size:13px;color:#5B6660";
+  head.append(ht);
+  box.append(head);
+
+  const two = el("div", "two");
+  for (const [label, val] of [[t.earned, fmt(p.earned)], [t.purchases90, String(p.purchases90 || 0)]]) {
+    const m = el("div", "mini"); m.append(el("span", null, label), el("b", null, val)); two.append(m);
+  }
+  box.append(two);
+
+  const rows = el("div", "rows");
+  // День рождения
+  const bd = el("div", "prow"); bd.style.flexWrap = "wrap";
+  bd.insertAdjacentHTML("afterbegin", svg("gift"));
+  const bdt = el("div", "tx");
+  bdt.append(el("b", null, t.birthday));
+  if (p.birthday) {
+    bdt.append(el("small", null, `${fmtDay(p.birthday)} · ${t.birthdaySet}`));
+  } else {
+    const hint = el("small", null, t.birthdayHint); hint.style.color = "#B7791F"; bdt.append(hint);
+    const f = el("form", "bdform");
+    const inp = el("input"); inp.type = "date"; inp.max = new Date().toISOString().slice(0, 10); inp.min = "1920-01-01"; inp.setAttribute("aria-label", t.birthday);
+    const b = el("button", "sbtn", t.save); b.type = "submit";
+    f.append(inp, b);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (!inp.value) return say(t.bdBad);
+      b.disabled = true;
+      try { const r = await post("/api/profile", { birthday: inp.value }); p.birthday = r.birthday; say(t.bdDone); renderProfile(); }
+      catch (err) { say(String(err.message) === "400" ? t.bdBad : t.fail); b.disabled = false; }
+    };
+    bdt.append(f);
+  }
+  bd.append(bdt);
+  rows.append(bd);
+
+  // Уведомления
+  const nt = el("div", "prow");
+  nt.insertAdjacentHTML("afterbegin", svg("bell"));
+  const ntt = el("div", "tx"); ntt.append(el("b", null, t.notify), el("small", null, t.notifyHint));
+  const sw = el("label", "switch");
+  const cb = el("input"); cb.type = "checkbox"; cb.checked = p.notify !== false; cb.setAttribute("aria-label", t.notify);
+  cb.onchange = async () => {
+    try { const r = await post("/api/profile", { notify: cb.checked }); p.notify = r.notify; }
+    catch (e) { cb.checked = !cb.checked; say(t.fail); }
+  };
+  sw.append(cb, el("span"));
+  nt.append(ntt, sw);
+  rows.append(nt);
+
+  // Блокировка карты = новый штрихкод
+  const rs = el("div", "prow");
+  const btn = el("button", "danger"); btn.type = "button";
+  btn.insertAdjacentHTML("afterbegin", svg("lock", "#9A3412"));
+  const rst = el("div", "tx"); rst.append(el("b", null, t.reissue), el("small", null, t.reissueHint));
+  rst.querySelector("b").style.color = "#9A3412";
+  btn.append(rst);
+  btn.onclick = async () => {
+    if (!(await ask(t.reissueAsk))) return;
+    try { const r = await post("/api/reissue", {}); data.barcode = r.barcode; render(); tab("card"); say(t.reissueDone); }
+    catch (e) { say(String(e.message) === "429" ? t.tooOften : t.fail); }
+  };
+  rs.append(btn);
+  rows.append(rs);
+  box.append(rows);
+
+  // О магазине (если заполнено в админ-панели)
+  if (store && (store.address || store.hours || store.phone)) {
+    const st = el("div", "store");
+    st.append(el("b", null, t.store));
+    st.querySelector("b").style.cssText = "font-size:15px;font-weight:800";
+    const line = (icon, node) => { const l = el("div", "ln"); l.insertAdjacentHTML("afterbegin", svg(icon, "#5B6660")); l.append(node); st.append(l); };
+    if (store.address) {
+      const s = el("span", null, store.address + " ");
+      if (store.map) { const a = el("a", null, t.onMap); a.href = store.map; a.style.fontWeight = "700";
+        a.onclick = (e) => { if (tgApp && tgApp.openLink) { e.preventDefault(); tgApp.openLink(store.map); } }; s.append("· ", a); }
+      line("pin", s);
+    }
+    if (store.hours) line("clock", el("span", null, store.hours));
+    if (store.phone) { const a = el("a", null, store.phone); a.href = "tel:" + store.phone.replace(/[^+\d]/g, ""); a.style.fontWeight = "700"; line("phone", a); }
+    const more = el("small", null, t.more); more.style.cssText = "color:#5B6660;margin-top:4px";
+    const chips = el("div", "chips"); t.svc.forEach((x) => chips.append(el("span", null, x)));
+    st.append(more, chips);
+    box.append(st);
+  }
+}
+
 function tab(name) {
   $("tab-card").hidden = name !== "card";
   $("tab-promo").hidden = name !== "promo";
+  $("tab-profile").hidden = name !== "profile";
   $("n-card").classList.toggle("on", name === "card");
   $("n-promo").classList.toggle("on", name === "promo");
+  $("n-profile").classList.toggle("on", name === "profile");
   if (name === "promo" && !posts) loadPosts();
+  if (name === "profile") { renderProfile(); if (!store) loadStore(); }
 }
 
 $("l-uz").onclick = () => setLang("uz");
 $("l-ru").onclick = () => setLang("ru");
 $("n-card").onclick = () => { if (openCheque) closeCheque(); tab("card"); };
 $("n-promo").onclick = () => tab("promo");
+$("n-profile").onclick = () => { if (openCheque) closeCheque(); tab("profile"); };
 $("cheque-back").onclick = closeCheque;
 
 if (tgApp) {
