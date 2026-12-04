@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O'zimizning Market — Админ-панель</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#17663F;--dark:#0F4A2D;--yellow:#F5B93E;--bg:#F4F6F1;--ink:#1B2420;--muted:#5B6660;--line:#D5DCD2}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  input,textarea,select,button{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
+  header{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:10px;background:var(--dark);color:var(--yellow);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+  header h1{margin:0;font-size:22px;font-weight:800}
+  header small{display:block;color:var(--muted);font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:#fff;border-radius:14px;padding:14px 16px}
+  .stat span{font-size:13px;color:var(--muted)}
+  .stat b{display:block;font-size:26px;font-weight:800;margin-top:2px}
+  .cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+  .panel{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;flex:1 1 360px;min-width:0}
+  .panel h2{margin:0;font-size:17px;font-weight:800}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+  input[type=text],input[type=date],textarea,select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;width:100%}
+  textarea{resize:vertical;min-height:80px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button{border:1px solid var(--line);border-radius:20px;padding:8px 14px;background:#fff;font-weight:600;font-size:13px;cursor:pointer;min-height:36px}
+  .seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .drop{border:2px dashed #C9D6C6;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;cursor:pointer}
+  .drop img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+  .check{flex-direction:row;align-items:center;gap:10px;font-weight:500;font-size:14px}
+  .check input{width:18px;height:18px;accent-color:var(--green)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:0;border-radius:10px;min-height:44px;padding:0 18px;background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn.yellow{background:var(--yellow);color:#3A2A05;font-weight:800}
+  .btn:disabled{opacity:.5;cursor:default}
+  .post{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1EB}
+  .post:last-child{border-bottom:0}
+  .post b{display:block;font-size:14px}
+  .post small{font-size:12px;color:var(--muted)}
+  .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+  .b-active{background:#E3F0E7;color:var(--green)} .b-scheduled{background:#FFF4DC;color:#7A5A10} .b-ended{background:#EEF1EB;color:var(--muted)}
+  .icon{border:0;background:#F4F6F1;border-radius:8px;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .progress{height:8px;background:#EEF1EB;border-radius:8px;overflow:hidden}
+  .progress div{height:100%;background:var(--green);width:0;transition:width .3s}
+  .note{font-size:13px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:90vw}
+  .center{background:#fff;border-radius:16px;padding:28px;text-align:center}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">OM</div>
+    <div><h1>Админ-панель</h1><small>O'zimizning Market</small></div>
+  </header>
+
+  <div id="denied" class="center" hidden>Доступ только для администратора. Откройте панель командой /admin в боте.</div>
+
+  <div id="main" hidden style="display:flex;flex-direction:column;gap:18px">
+    <div class="stats">
+      <div class="stat"><span>Клиентов с картой</span><b id="s-total">—</b></div>
+      <div class="stat"><span>Новых за 7 дней</span><b id="s-week">—</b></div>
+      <div class="stat"><span>Новых сегодня</span><b id="s-today">—</b></div>
+      <div class="stat"><span>Покупали за 30 дней</span><b id="s-active">—</b></div>
+      <div class="stat"><span>Активных публикаций</span><b id="s-posts">—</b></div>
+    </div>
+
+    <div class="cols">
+      <form class="panel" id="post-form" style="flex:1 1 460px">
+        <h2 id="form-title">Новая публикация</h2>
+        <div class="seg" id="type-seg">
+          <button type="button" data-v="promo" class="on">Акция</button>
+          <button type="button" data-v="news">Объявление</button>
+          <button type="button" data-v="banner">Баннер (сверху)</button>
+        </div>
+        <div class="grid2">
+          <label>Заголовок (UZ)<input type="text" id="f-title-uz" maxlength="120"></label>
+          <label>Заголовок (RU)<input type="text" id="f-title-ru" maxlength="120"></label>
+          <label>Текст (UZ)<textarea id="f-text-uz" maxlength="1000"></textarea></label>
+          <label>Текст (RU)<textarea id="f-text-ru" maxlength="1000"></textarea></label>
+          <label>Показывать с<input type="date" id="f-start"></label>
+          <label>Показывать до<input type="date" id="f-end"></label>
+        </div>
+        <label class="drop" id="drop">
+          <input type="file" id="f-image" accept="image/*" hidden>
+          <img id="f-preview" alt="" hidden>
+          <span id="drop-text">Фото: нажмите, чтобы выбрать (необязательно)</span>
+        </label>
+        <label class="check"><input type="checkbox" id="f-notify">Сразу отправить уведомление всем клиентам в бот</label>
+        <div class="btns">
+          <button class="btn" type="submit" id="save-btn">Опубликовать</button>
+          <button class="btn ghost" type="button" id="reset-btn">Очистить</button>
+        </div>
+        <div id="post-progress" hidden>
+          <div class="progress"><div id="post-bar"></div></div>
+          <p class="note" id="post-note"></p>
+        </div>
+      </form>
+
+      <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:18px">
+        <div class="panel">
+          <h2>Публикации</h2>
+          <div id="posts"><p class="note">Загрузка…</p></div>
+        </div>
+
+        <form class="panel" id="bc-form">
+          <h2>Быстрая рассылка в бот</h2>
+          <label>Кому
+            <select id="bc-aud">
+              <option value="all">Всем клиентам</option>
+              <option value="inactive30">Не покупали 30+ дней</option>
+              <option value="uz">Только узбекский язык</option>
+              <option value="ru">Только русский язык</option>
+            </select>
+          </label>
+          <label>Сообщение (UZ)<textarea id="bc-uz" maxlength="1000"></textarea></label>
+          <label>Сообщение (RU)<textarea id="bc-ru" maxlength="1000"></textarea></label>
+          <p class="note">Клиент получит сообщение на своём языке. Если заполнен только один язык, его получат все.</p>
+          <button class="btn yellow" type="submit" id="bc-btn">Отправить</button>
+          <div id="bc-progress" hidden>
+            <div class="progress"><div id="bc-bar"></div></div>
+            <p class="note" id="bc-note"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "https://ozimizning-market-bot.boburbozorboyev181.workers.dev";
+const tgApp = window.Telegram && window.Telegram.WebApp;
+const $ = (id) => document.getElementById(id);
+let stats = null, postType = "promo", imageData = undefined, editingId = null, postsCache = [];
+
+// window.confirm в Telegram может не работать — используем окно Telegram
+function ask(msg) {
+  return new Promise((res) => {
+    if (tgApp && tgApp.showConfirm) { try { return tgApp.showConfirm(msg, (ok) => res(!!ok)); } catch (e) {} }
+    res(window.confirm(msg));
+  });
+}
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, {
+    ...opts,
+    headers: { "X-Init-Data": tgApp ? tgApp.initData : "", "Content-Type": "application/json", ...(opts.headers || {}) },
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403) { $("main").hidden = true; $("denied").hidden = false; throw new Error("forbidden"); }
+  if (!r.ok || j.ok === false) throw new Error(j.error || r.status);
+  return j;
+}
+
+async function loadStats() {
+  stats = (await api("/api/admin/stats")).stats;
+  $("s-total").textContent = stats.total;
+  $("s-week").textContent = stats.week;
+  $("s-today").textContent = stats.today;
+  $("s-active").textContent = stats.active30;
+  $("s-posts").textContent = stats.activePosts;
+}
+
+const STATUS = { active: ["Активна", "b-active"], scheduled: ["Запланирована", "b-scheduled"], ended: ["Завершена", "b-ended"] };
+const TYPE = { promo: "Акция", news: "Объявление", banner: "Баннер" };
+const day = (s) => (s ? s.split("-").reverse().join(".") : "");
+
+async function loadPosts() {
+  postsCache = (await api("/api/admin/posts")).posts;
+  const box = $("posts");
+  box.innerHTML = "";
+  if (!postsCache.length) { box.innerHTML = '<p class="note">Публикаций пока нет.</p>'; return; }
+  for (const p of postsCache) {
+    const row = document.createElement("div");
+    row.className = "post";
+    const left = document.createElement("div");
+    left.style.minWidth = "0";
+    const b = document.createElement("b"); b.textContent = p.title.ru || p.title.uz;
+    const sm = document.createElement("small");
+    sm.textContent = `${TYPE[p.type]} · ${p.start ? day(p.start) : "сразу"} – ${p.end ? day(p.end) : "без срока"}`;
+    left.append(b, sm);
+    const right = document.createElement("div");
+    right.style.cssText = "display:flex;align-items:center;gap:6px";
+    const badge = document.createElement("span");
+    badge.className = "badge " + STATUS[p.status][1]; badge.textContent = STATUS[p.status][0];
+    const edit = iconBtn("Изменить", '<path d="M4 20h4L19 9l-4-4L4 16z"/>', () => startEdit(p));
+    const del = iconBtn("Удалить", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', () => removePost(p));
+    right.append(badge, edit, del);
+    row.append(left, right);
+    box.append(row);
+  }
+}
+
+function iconBtn(label, path, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "icon"; b.setAttribute("aria-label", label); b.title = label;
+  b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B2420" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+  b.onclick = onClick;
+  return b;
+}
+
+function setType(v) {
+  postType = v;
+  document.querySelectorAll("#type-seg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+}
+document.querySelectorAll("#type-seg button").forEach((b) => (b.onclick = () => setType(b.dataset.v)));
+
+function resetForm() {
+  editingId = null; imageData = undefined;
+  $("post-form").reset(); setType("promo");
+  $("f-preview").hidden = true; $("drop-text").textContent = "Фото: нажмите, чтобы выбрать (необязательно)";
+  $("form-title").textContent = "Новая публикация"; $("save-btn").textContent = "Опубликовать";
+  $("f-start").value = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+}
+
+function startEdit(p) {
+  resetForm();
+  editingId = p.id; setType(p.type);
+  $("f-title-uz").value = p.title.uz; $("f-title-ru").value = p.title.ru;
+  $("f-text-uz").value = p.text.uz; $("f-text-ru").value = p.text.ru;
+  $("f-start").value = p.start; $("f-end").value = p.end;
+  if (p.img) { $("f-preview").src = API + "/img/" + p.img; $("f-preview").hidden = false; $("drop-text").textContent = "Нажмите, чтобы заменить фото"; }
+  $("form-title").textContent = "Изменить публикацию"; $("save-btn").textContent = "Сохранить";
+  $("post-form").scrollIntoView({ behavior: "smooth" });
+}
+
+async function removePost(p) {
+  if (!(await ask(`Удалить «${p.title.ru || p.title.uz}»?`))) return;
+  await api("/api/admin/posts?id=" + encodeURIComponent(p.id), { method: "DELETE" });
+  toast("Удалено");
+  await Promise.all([loadPosts(), loadStats()]);
+}
+
+// Сжимаем фото в браузере до 1080 px JPEG, чтобы быстро грузилось у клиентов
+$("f-image").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const scale = Math.min(1, 1080 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  imageData = c.toDataURL("image/jpeg", 0.82);
+  $("f-preview").src = imageData; $("f-preview").hidden = false;
+  $("drop-text").textContent = "Нажмите, чтобы заменить фото";
+};
+
+async function broadcast(payload, barId, noteId, boxId) {
+  $(boxId).hidden = false;
+  let cursor = null, sent = 0, failed = 0, skipped = 0;
+  const total = Math.max(1, stats ? stats.total : 1);
+  do {
+    const r = await api("/api/admin/broadcast", { method: "POST", body: JSON.stringify({ ...payload, cursor }) });
+    sent += r.sent; failed += r.failed; skipped += r.skipped;
+    cursor = r.cursor;
+    $(barId).style.width = Math.min(100, Math.round(((sent + failed + skipped) / total) * 100)) + "%";
+    $(noteId).textContent = `Отправлено: ${sent}` + (failed ? ` · не доставлено: ${failed}` : "");
+    if (r.done) break;
+  } while (cursor);
+  $(barId).style.width = "100%";
+  $(noteId).textContent = `Готово. Отправлено: ${sent}` + (failed ? ` · не доставлено: ${failed} (заблокировали бота)` : "");
+}
+
+$("post-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = {
+    id: editingId, type: postType,
+    title: { uz: $("f-title-uz").value, ru: $("f-title-ru").value },
+    text: { uz: $("f-text-uz").value, ru: $("f-text-ru").value },
+    start: $("f-start").value, end: $("f-end").value,
+  };
+  if (!body.title.uz.trim() && !body.title.ru.trim()) return toast("Заполните заголовок");
+  if (imageData !== undefined) body.image = imageData;
+  $("save-btn").disabled = true;
+  try {
+    const { post } = await api("/api/admin/posts", { method: "POST", body: JSON.stringify(body) });
+    toast(editingId ? "Сохранено" : "Опубликовано");
+    if ($("f-notify").checked) {
+      const msg = (l) => `<b>${esc(post.title[l] || post.title.uz || post.title.ru)}</b>` + ((post.text[l] || "") ? "\n\n" + esc(post.text[l]) : "");
+      await broadcast({ audience: "all", text: { uz: msg("uz"), ru: msg("ru") }, img: post.img }, "post-bar", "post-note", "post-progress");
+    }
+    resetForm();
+    await Promise.all([loadPosts(), loadStats()]);
+  } catch (err) {
+    toast("Ошибка: " + err.message);
+  } finally {
+    $("save-btn").disabled = false;
+  }
+};
+
+const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+$("bc-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = { uz: esc($("bc-uz").value.trim()), ru: esc($("bc-ru").value.trim()) };
+  if (!text.uz && !text.ru) return toast("Напишите сообщение");
+  const aud = $("bc-aud").selectedOptions[0].textContent;
+  if (!(await ask(`Отправить сообщение: ${aud}?`))) return;
+  $("bc-btn").disabled = true;
+  try {
+    await broadcast({ audience: $("bc-aud").value, text }, "bc-bar", "bc-note", "bc-progress");
+    $("bc-uz").value = ""; $("bc-ru").value = "";
+  } catch (err) {
+    toast("Ошибка: " + err.message);
+  } finally {
+    $("bc-btn").disabled = false;
+  }
+};
+$("reset-btn").onclick = resetForm;
+
+(async function init() {
+  if (tgApp) { tgApp.ready(); tgApp.expand(); }
+  if (!tgApp || !tgApp.initData) { $("denied").hidden = false; return; }
+  try {
+    resetForm();
+    await Promise.all([loadStats(), loadPosts()]);
+    $("main").hidden = false;
+  } catch (e) {
+    if (e.message !== "forbidden") { $("denied").hidden = false; $("denied").textContent = "Ошибка загрузки: " + e.message; }
+  }
+})();
+</script>
+</body>
+</html>
