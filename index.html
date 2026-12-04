@@ -23,22 +23,47 @@
   .row{display:flex;justify-content:space-between;align-items:flex-start}
   .label{font-size:13px;color:var(--soft)}
   .balance{font-size:36px;font-weight:800;letter-spacing:-.5px}
-  .chip{background:var(--yellow);color:#3A2A05;font-size:12px;font-weight:800;padding:5px 10px;border-radius:20px}
+  .chip{background:var(--yellow);color:#3A2A05;font-size:12px;font-weight:800;padding:5px 10px;border-radius:20px;white-space:nowrap}
   .code{background:#fff;border-radius:12px;padding:14px 14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
   .code svg{width:100%;max-width:280px;height:72px}
   .num{font-size:15px;letter-spacing:3px;color:var(--ink);font-weight:600}
   .hint{font-size:13px;color:var(--soft);text-align:center}
   h2{margin:0;font-size:16px;font-weight:800}
   .list{background:#fff;border-radius:14px}
-  .op{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #EEF1EB}
+  .op{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #EEF1EB;width:100%;background:none;border-left:0;border-right:0;border-top:0;font:inherit;color:inherit;text-align:left}
   .op:last-child{border-bottom:0}
-  .op b{font-size:14px;font-weight:600}
+  button.op{cursor:pointer}
+  .op .l{min-width:0;flex:1}
+  .op b{font-size:14px;font-weight:600;display:block}
   .op small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .op .r{display:flex;align-items:center;gap:6px;white-space:nowrap}
   .plus{font-weight:700;color:var(--green)} .minus{font-weight:700;color:#9A3412}
   .empty{padding:18px 14px;color:var(--muted);font-size:14px;text-align:center}
   .notice{background:#fff;border-radius:16px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
   .btn{font:inherit;border:0;border-radius:12px;min-height:48px;padding:0 20px;background:var(--green);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-  .soon{background:#FFF4DC;border-radius:14px;padding:16px;font-size:14px;color:#5A450F}
+  .back{width:44px;height:44px;border:0;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+  .receipt{background:#fff;border-radius:18px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:12px}
+  .rhead{display:flex;flex-direction:column;align-items:center;gap:2px;padding-bottom:12px;border-bottom:1px dashed #C9D6C6;text-align:center}
+  .item{display:flex;justify-content:space-between;gap:10px}
+  .item b{font-weight:600;font-size:14px;display:block}
+  .item small{font-size:12px;color:var(--muted)}
+  .item s{color:#8A948E}
+  .sum{font-weight:700;font-size:14px;white-space:nowrap}
+  .totals{border-top:1px dashed #C9D6C6;padding-top:12px;display:flex;flex-direction:column;gap:6px}
+  .trow{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+  .trow span:last-child{white-space:nowrap}
+  .trow.big{font-size:16px;font-weight:800;color:var(--ink)}
+  .bonusbox{background:#E3F0E7;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--dark)}
+  .bonusbox b{font-size:18px;color:var(--green);white-space:nowrap}
+  .post{background:#fff;border-radius:16px;overflow:hidden}
+  .post img{display:block;width:100%;max-height:220px;object-fit:cover}
+  .post .pb{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+  .post .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;background:#E3F0E7;color:var(--dark)}
+  .post.banner{background:var(--dark);color:#fff}
+  .post.banner .tag{background:var(--yellow);color:#3A2A05}
+  .post h3{margin:0;font-size:17px;font-weight:800}
+  .post p{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;color:inherit;opacity:.85}
+  .post .dates{font-size:12px;opacity:.7}
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
   nav div{display:grid;grid-template-columns:repeat(2,1fr);width:100%;max-width:480px}
   nav button{font:inherit;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px;justify-content:center;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
@@ -89,11 +114,21 @@
           <div class="list" id="ops"></div>
         </div>
       </div>
+
+      <div id="state-cheque" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="back" id="cheque-back" type="button" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 data-t="chequeTitle" style="font-size:20px"></h2>
+        </div>
+        <div id="cheque-box"></div>
+      </div>
     </section>
 
     <section id="tab-promo" hidden>
       <h2 data-t="promos" style="font-size:22px;margin-bottom:14px"></h2>
-      <div class="soon" data-t="promosSoon"></div>
+      <div id="posts" style="display:flex;flex-direction:column;gap:14px"></div>
     </section>
   </main>
 
@@ -108,38 +143,53 @@
 </div>
 
 <script>
-// Адрес Cloudflare Worker бота (поменяйте на свой после развёртывания)
+// Адрес Cloudflare Worker бота
 const API = "https://ozimizning-market-bot.boburbozorboyev181.workers.dev";
 
 const T = {
   uz: {
     balanceLabel: "Bonus balansi", rate: "1 bonus = 1 so'm", cashback: "1% keshbek",
-    showAtCheckout: "Kassada shu kodni ko'rsating", history: "Oxirgi amallar",
-    empty: "Hozircha amallar yo'q", purchase: "Xarid uchun bonus", payment: "Bonus bilan to'lov",
-    tabCard: "Karta", tabPromo: "Aksiyalar", promos: "Aksiyalar",
-    promosSoon: "Aksiyalar va yangiliklar tez orada shu yerda paydo bo'ladi.",
+    showAtCheckout: "Kassada shu kodni ko'rsating", history: "Xaridlar tarixi",
+    empty: "Hozircha xaridlar yo'q", purchase: "Xarid", returnC: "Qaytarish", bonusOp: "Bonus qo'shildi", payment: "Bonus bilan to'lov",
+    sum: "so'm", tabCard: "Karta", tabPromo: "Aksiyalar", promos: "Aksiyalar va yangiliklar",
+    noPosts: "Hozircha aksiyalar yo'q. Tez orada yangiliklar bo'ladi!",
     notRegistered: "Avval botda ro'yxatdan o'ting: telefon raqamingizni yuboring.",
     toBot: "Botga qaytish", outside: "Bu sahifa Telegram ichida ochiladi.",
     error: "Ma'lumotni yuklab bo'lmadi. Internetni tekshiring.", retry: "Qayta urinish",
+    chequeTitle: "Xarid cheki", total: "Jami", discount: "Chegirma", paidBonus: "Bonus bilan to'landi",
+    bonusAdded: "Bonus qo'shildi", cheque: "Chek", tagPromo: "Aksiya", tagNews: "E'lon", tagBanner: "Muhim", until: "gacha",
   },
   ru: {
     balanceLabel: "Бонусный баланс", rate: "1 бонус = 1 сум", cashback: "1% кешбэк",
-    showAtCheckout: "Покажите этот код на кассе", history: "Последние операции",
-    empty: "Операций пока нет", purchase: "Бонусы за покупку", payment: "Оплата бонусами",
-    tabCard: "Карта", tabPromo: "Акции", promos: "Акции",
-    promosSoon: "Скоро здесь появятся акции и новости магазина.",
+    showAtCheckout: "Покажите этот код на кассе", history: "История покупок",
+    empty: "Покупок пока нет", purchase: "Покупка", returnC: "Возврат", bonusOp: "Начисление бонусов", payment: "Оплата бонусами",
+    sum: "сум", tabCard: "Карта", tabPromo: "Акции", promos: "Акции и новости",
+    noPosts: "Пока акций нет. Скоро здесь появятся новости!",
     notRegistered: "Сначала зарегистрируйтесь в боте: отправьте свой номер телефона.",
     toBot: "Вернуться в бот", outside: "Эта страница открывается внутри Telegram.",
     error: "Не удалось загрузить данные. Проверьте интернет.", retry: "Повторить",
+    chequeTitle: "Чек покупки", total: "Итого", discount: "Скидка", paidBonus: "Оплачено бонусами",
+    bonusAdded: "Начислено бонусов", cheque: "Чек", tagPromo: "Акция", tagNews: "Объявление", tagBanner: "Важно", until: "до",
   },
 };
 
 const tgApp = window.Telegram && window.Telegram.WebApp;
 const $ = (id) => document.getElementById(id);
-let lang = new URLSearchParams(location.search).get("lang") || "uz";
+const qs = new URLSearchParams(location.search);
+let lang = qs.get("lang") || "uz";
 try { lang = localStorage.getItem("om_lang") || lang; } catch (e) {}
 if (!T[lang]) lang = "uz";
-let data = null;
+let data = null, posts = null, openCheque = null, chequeCache = {};
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const fmt = (n) => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("ru-RU").replace(/ /g, " ");
+function fmtQty(q) { return Number.isInteger(q) ? String(q) : q.toLocaleString("ru-RU", { maximumFractionDigits: 3 }); }
+function fmtDate(ts) {
+  if (!ts) return "";
+  const d = new Date(ts * 1000), p = (x) => String(x).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fmtDay(s) { return s ? s.split("-").reverse().join(".") : ""; }
 
 function setLang(l) {
   lang = l;
@@ -147,16 +197,10 @@ function setLang(l) {
   document.documentElement.lang = l;
   $("l-uz").classList.toggle("on", l === "uz");
   $("l-ru").classList.toggle("on", l === "ru");
-  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = T[l][el.dataset.t] || ""; });
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[l][e.dataset.t] || ""; });
   if (data) render();
-}
-
-const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU").replace(/ /g, " ");
-function fmtDate(ts) {
-  if (!ts) return "";
-  const d = new Date(ts * 1000);
-  const p = (x) => String(x).padStart(2, "0");
-  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+  if (posts) renderPosts();
+  if (openCheque && chequeCache[openCheque]) renderCheque(chequeCache[openCheque]);
 }
 
 // ---- EAN-13 в SVG ----
@@ -175,23 +219,16 @@ function ean13Bits(code) {
 }
 function drawBarcode(svg, code) {
   if (!/^\d{13}$/.test(code)) { svg.innerHTML = ""; return; }
-  const bits = ean13Bits(code);
-  const q = 9; // тихая зона
-  const w = bits.length + q * 2;
+  const bits = ean13Bits(code), q = 9;
   let rects = "";
-  for (let i = 0; i < bits.length; i++) {
-    if (bits[i] === "1") rects += `<rect x="${i + q}" y="0" width="1" height="60"/>`;
-  }
-  svg.setAttribute("viewBox", `0 0 ${w} 60`);
+  for (let i = 0; i < bits.length; i++) if (bits[i] === "1") rects += `<rect x="${i + q}" y="0" width="1" height="60"/>`;
+  svg.setAttribute("viewBox", `0 0 ${bits.length + q * 2} 60`);
   svg.innerHTML = `<g fill="#1B2420">${rects}</g>`;
 }
 
 function show(which) {
-  $("loading").hidden = which !== "loading";
-  $("state-msg").hidden = which !== "msg";
-  $("state-card").hidden = which !== "card";
+  for (const s of ["loading", "msg", "card", "cheque"]) $(s === "loading" ? "loading" : "state-" + s).hidden = which !== s;
 }
-
 function message(textKey, btnKey, action) {
   $("msg-text").textContent = T[lang][textKey];
   $("msg-btn").textContent = T[lang][btnKey];
@@ -199,33 +236,42 @@ function message(textKey, btnKey, action) {
   show("msg");
 }
 
+const api = (path, opts = {}) =>
+  fetch(API + path, { ...opts, headers: { "X-Init-Data": tgApp.initData, ...(opts.headers || {}) } }).then((r) => {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  });
+
+// ---- Карта и история ----
 function render() {
   if (!data) return;
   if (!data.registered) return message("notRegistered", "toBot", () => tgApp && tgApp.close());
   $("balance").textContent = fmt(data.balance);
   $("code-num").textContent = (data.barcode || "").replace(/(\d)(\d{6})(\d{6})/, "$1 $2 $3");
   drawBarcode($("barcode"), data.barcode || "");
-  const ops = data.operations || [];
-  $("ops").innerHTML = "";
-  if (!ops.length) {
-    const e = document.createElement("div");
-    e.className = "empty"; e.textContent = T[lang].empty;
-    $("ops").appendChild(e);
-  }
-  for (const o of ops) {
-    const row = document.createElement("div");
-    row.className = "op";
-    const left = document.createElement("div");
-    const b = document.createElement("b");
-    b.textContent = o.description || T[lang][o.income ? "purchase" : "payment"];
-    const s = document.createElement("small");
-    s.textContent = fmtDate(o.date);
-    left.append(b, s);
-    const v = document.createElement("span");
-    v.className = o.income ? "plus" : "minus";
-    v.textContent = (o.income ? "+" : "−") + fmt(o.value);
-    row.append(left, v);
-    $("ops").appendChild(row);
+  const box = $("ops");
+  box.innerHTML = "";
+  const hist = data.history || [];
+  if (!hist.length) box.appendChild(el("div", "empty", T[lang].empty));
+  for (const h of hist) {
+    const isCheque = h.kind === "cheque";
+    const row = el(isCheque ? "button" : "div", "op");
+    if (isCheque) { row.type = "button"; row.onclick = () => showCheque(h.uuid); }
+    const left = el("div", "l");
+    const title = isCheque
+      ? `${T[lang][h.isReturn ? "returnC" : "purchase"]} · ${fmt(h.amount)} ${T[lang].sum}`
+      : (h.description || T[lang][h.income ? "bonusOp" : "payment"]);
+    left.append(el("b", null, title), el("small", null, fmtDate(h.date)));
+    const right = el("div", "r");
+    if (isCheque) {
+      if (h.bonusIn) right.append(el("span", "plus", "+" + fmt(h.bonusIn)));
+      if (h.bonusOut) right.append(el("span", "minus", "−" + fmt(h.bonusOut)));
+      right.insertAdjacentHTML("beforeend", '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6660" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+    } else {
+      right.append(el("span", h.income ? "plus" : "minus", (h.income ? "+" : "−") + fmt(h.value)));
+    }
+    row.append(left, right);
+    box.appendChild(row);
   }
   show("card");
 }
@@ -234,15 +280,97 @@ async function load() {
   if (!tgApp || !tgApp.initData) return message("outside", "retry", load);
   show("loading");
   try {
-    const r = await fetch(API + "/api/me", { headers: { "X-Init-Data": tgApp.initData } });
-    if (!r.ok) throw new Error(r.status);
-    data = await r.json();
+    data = await api("/api/me");
     let saved = null;
     try { saved = localStorage.getItem("om_lang"); } catch (e) {}
     if (data.lang && !saved && data.lang !== lang) setLang(data.lang);
+    const deep = qs.get("cheque");
+    qs.delete("cheque"); // открываем чек из уведомления только один раз
+    if (deep && data.registered) return showCheque(deep);
     render();
   } catch (e) {
     message("error", "retry", load);
+  }
+}
+
+// ---- Чек ----
+async function showCheque(uuid) {
+  openCheque = uuid;
+  tab("card");
+  show("loading");
+  if (tgApp && tgApp.BackButton) { tgApp.BackButton.show(); }
+  try {
+    const res = chequeCache[uuid] || (chequeCache[uuid] = await api("/api/cheque?uuid=" + encodeURIComponent(uuid)));
+    renderCheque(res);
+  } catch (e) {
+    closeCheque();
+  }
+}
+function closeCheque() {
+  openCheque = null;
+  if (tgApp && tgApp.BackButton) tgApp.BackButton.hide();
+  data ? render() : load();
+}
+function renderCheque(res) {
+  const c = res.cheque, box = $("cheque-box");
+  box.innerHTML = "";
+  const r = el("div", "receipt");
+  const head = el("div", "rhead");
+  head.append(el("div", "logo", "OM"), el("b", null, "O'zimizning Market"),
+    el("small", null, `${fmtDate(c.date)} · ${T[lang].cheque} ${c.code || ""}`));
+  head.querySelector("small").style.cssText = "font-size:13px;color:#5B6660";
+  r.append(head);
+  const items = el("div");
+  items.style.cssText = "display:flex;flex-direction:column;gap:10px";
+  for (const i of res.items) {
+    const row = el("div", "item");
+    const left = el("div");
+    left.append(el("b", null, i.name));
+    const sm = el("small");
+    sm.append(fmtQty(i.qty) + " × ");
+    if (i.price2 > i.price) { sm.append(el("s", null, fmt(i.price2))); sm.append(" "); }
+    sm.append(fmt(i.price));
+    left.append(sm);
+    row.append(left, el("span", "sum", fmt(i.sum)));
+    items.append(row);
+  }
+  r.append(items);
+  const tot = el("div", "totals");
+  const trow = (a, b, cls) => { const d = el("div", "trow" + (cls ? " " + cls : "")); d.append(el("span", null, a), el("span", null, b)); return d; };
+  tot.append(trow(T[lang].total, `${fmt(c.amount)} ${T[lang].sum}`, "big"));
+  if (c.discount) tot.append(trow(T[lang].discount, "−" + fmt(c.discount)));
+  if (c.bonusOut) tot.append(trow(T[lang].paidBonus, "−" + fmt(c.bonusOut)));
+  r.append(tot);
+  if (c.bonusIn) {
+    const b = el("div", "bonusbox");
+    b.append(el("span", null, T[lang].bonusAdded), el("b", null, "+" + fmt(c.bonusIn)));
+    r.append(b);
+  }
+  box.append(r);
+  show("cheque");
+}
+
+// ---- Акции ----
+async function loadPosts() {
+  try { posts = (await fetch(API + "/api/posts").then((r) => r.json())).posts || []; }
+  catch (e) { posts = []; }
+  renderPosts();
+}
+function renderPosts() {
+  const box = $("posts");
+  box.innerHTML = "";
+  if (!posts.length) { box.append(el("div", "notice", T[lang].noPosts)); return; }
+  for (const p of posts) {
+    const card = el("article", "post" + (p.type === "banner" ? " banner" : ""));
+    if (p.img) { const im = el("img"); im.src = API + "/img/" + p.img; im.alt = ""; im.loading = "lazy"; card.append(im); }
+    const b = el("div", "pb");
+    b.append(el("span", "tag", T[lang][{ promo: "tagPromo", news: "tagNews", banner: "tagBanner" }[p.type]]));
+    b.append(el("h3", null, p.title[lang] || p.title.uz || p.title.ru));
+    const txt = p.text[lang] || p.text.uz || p.text.ru;
+    if (txt) b.append(el("p", null, txt));
+    if (p.end) b.append(el("span", "dates", lang === "ru" ? `${T[lang].until} ${fmtDay(p.end)}` : `${fmtDay(p.end)} ${T[lang].until}`));
+    card.append(b);
+    box.append(card);
   }
 }
 
@@ -251,19 +379,23 @@ function tab(name) {
   $("tab-promo").hidden = name !== "promo";
   $("n-card").classList.toggle("on", name === "card");
   $("n-promo").classList.toggle("on", name === "promo");
+  if (name === "promo" && !posts) loadPosts();
 }
 
 $("l-uz").onclick = () => setLang("uz");
 $("l-ru").onclick = () => setLang("ru");
-$("n-card").onclick = () => tab("card");
+$("n-card").onclick = () => { if (openCheque) closeCheque(); tab("card"); };
 $("n-promo").onclick = () => tab("promo");
+$("cheque-back").onclick = closeCheque;
 
 if (tgApp) {
   tgApp.ready();
   tgApp.expand();
   try { tgApp.setHeaderColor("#F4F6F1"); tgApp.setBackgroundColor("#F4F6F1"); } catch (e) {}
+  if (tgApp.BackButton) tgApp.BackButton.onClick(closeCheque);
 }
 setLang(lang);
+if (qs.get("tab") === "promo") tab("promo");
 load();
 </script>
 </body>
